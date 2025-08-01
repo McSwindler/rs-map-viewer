@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react";
 import FileSaver from "file-saver";
 import { vec3 } from "gl-matrix";
 import { Leva, button, buttonGroup, folder, useControls } from "leva";
@@ -211,6 +212,21 @@ export const MapViewerControls = memo(
                 },
             },
             Points: pointsControls,
+            Screenshot: button(() => {
+                renderer.canvas.toBlob((blob) => {
+                    if (blob == null) {
+                        return;
+                    }
+                    let url = URL.createObjectURL(blob);
+                    let a = document.createElement("a");
+                    a.href = url;
+                    a.download = "screenshot.png"; // Specify filename
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url); // Clean up
+                });
+            }),
         };
 
         if (isCameraRunning) {
@@ -489,7 +505,7 @@ function createCameraControls(mapViewer: MapViewer): Schema {
             "Ortho Zoom": {
                 value: mapViewer.camera.orthoZoom,
                 min: 1,
-                max: 60,
+                max: 999,
                 step: 1,
                 onChange: (v: number) => {
                     mapViewer.camera.orthoZoom = v;
